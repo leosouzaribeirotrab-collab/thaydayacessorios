@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#E8619A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Thay&Day">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="data:application/manifest+json,{
+        \"name\": \"Thay&Day Acessórios\",
+        \"short_name\": \"Thay&Day\",
+        \"description\": \"Sistema de Gestão para Thay&Day Acessórios\",
+        \"start_url\": \".\",
+        \"display\": \"standalone\",
+        \"theme_color\": \"#E8619A\",
+        \"background_color\": \"#FDF0F5\",
+        \"icons\": [
+            {
+                \"src\": \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23E8619A'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white'%3ET%26D%3C/text%3E%3C/svg%3E\",
+                \"sizes\": \"any\",
+                \"type\": \"image/svg+xml\",
+                \"purpose\": \"any maskable\"
+            }
+        ]
+    }">
+    <title>Thay&Day Acessórios - Sistema de Gestão</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background: #FDF0F5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Melhorias para inputs em dispositivos móveis */
+        input, select, textarea, button {
+            font-size: 16px !important;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--pink);
+        }
+
+        /* Cores */
+        :root {
+            --bg: #FDF0F5;
+            --card: #FFFFFF;
+            --pink: #E8619A;
+            --pink-dark: #C4457A;
+            --pink-light: #FFE4EF;
+            --gold: #C9A84C;
+            --gold-light: #F2E4B8;
+            --gold-dark: #8B6914;
+            --text: #2C1B2C;
+            --text-sub: #7A4F7A;
+            --text-light: #B494B4;
+            --success: #4CAF87;
+            --danger: #E85C5C;
+            --warning: #E8A84C;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+        }
+
+        /* Layout com Sidebar */
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--card) 0%, var(--pink-light) 100%);
+            border-right: 1.5px solid var(--gold);
+            transition: transform 0.3s ease, width 0.3s ease;
+            z-index: 200;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar.collapsed .nav-item span:last-child {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-header .logo {
+            display: none;
+        }
+
+        .sidebar.mobile-open {
+            transform: translateX(0) !important;
+            width: var(--sidebar-width) !important;
+        }
+
+        .sidebar.mobile-open .nav-item span:last-child {
+            display: inline-block !important;
+        }
+
+        .sidebar.mobile-open .sidebar-header .logo {
+            display: block !important;
+        }
+
+        .sidebar-header {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--gold-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sidebar-header .logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .toggle-sidebar {
+            background: var(--pink-light);
+            border: none;
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .nav-menu {
+            padding: 20px 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-sub);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .nav-item:hover {
+            background: var(--gold-light);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(232, 97, 154, 0.3);
+        }
+
+        .nav-item span:first-child {
+            font-size: 20px;
+            min-width: 28px;
+        }
+
+        .nav-item span:last-child {
+            font-size: 14px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .main-content.expanded {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* Header */
+        .top-header {
+            background: var(--card);
+            border-bottom: 1.5px solid var(--gold);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .content-area {
+            padding: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--gold-light);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-gold {
+            background: var(--card);
+            border-radius: 16px;
+            border: 1.5px solid var(--gold);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        /* Botões */
+        .btn-pink, .btn-gold, .btn-outline {
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .btn-pink {
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-pink:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-sub);
+            border: 1.5px solid var(--gold-light);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-outline:active {
+            background: var(--gold-light);
+        }
+
+        /* Inputs */
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1.5px solid var(--gold-light);
+            font-size: 16px;
+            color: var(--text);
+            background: #FFFAFB;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* Modal */
+        .modal, .image-gallery-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(44, 27, 44, 0.55);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .modal.show, .image-gallery-modal.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .image-gallery-modal {
+            background: rgba(0, 0, 0, 0.95);
+        }
+
+        .gallery-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-image {
+            max-width: 85vw;
+            max-height: 85vh;
+            object-fit: contain;
+        }
+
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-prev { left: 20px; }
+        .gallery-next { right: 20px; }
+        .gallery-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        .gallery-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 1500;
+            animation: slideUp 0.3s ease-out;
+            white-space: nowrap;
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateX(-50%) translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Image Upload */
+        .image-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .image-preview {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--pink-light);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .remove-image-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .upload-options {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .upload-btn {
+            flex: 1;
+            background: var(--pink-light);
+            border: 1.5px solid var(--gold-light);
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Badge */
+        .reminder-badge {
+            background: var(--warning);
+            color: white;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        .task-item, .note-item {
+            background: var(--pink-light);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .active-filter {
+            background: var(--pink) !important;
+            color: white !important;
+        }
+
+        .cat-filter, .tx-filter {
+            background: var(--pink-light);
+            border: none;
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .badge {
+            background: var(--pink-light);
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: var(--sidebar-width) !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+            }
+            .mobile-menu-btn {
+                display: block !important;
+            }
+            .top-header {
+                padding: 12px;
+            }
+            .content-area {
+                padding: 16px;
+            }
+            .toast {
+                white-space: normal;
+                text-align: center;
+                max-width: 90%;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 300;
+            background: var(--pink);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Login */
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(160deg, var(--pink-light) 0%, var(--bg) 60%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        /* Instalação PWA */
+        .install-banner {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 400;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            border: 1px solid var(--gold);
+            max-width: 90%;
+        }
+
+        .install-banner button {
+            background: var(--pink);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // ============================================
+        // CONSTANTES E DADOS INICIAIS
+        // ============================================
+        const CREDS = { username: "admin", password: "thayday2024" };
+        const CATS = ["Brinco", "Pulseira", "Cordão", "Anel", "Bracelete", "Piercing", "Colar"];
+        const TX_CATS = {
+            income: ["Venda", "Encomenda", "Outro"],
+            expense: ["Estoque", "Marketing", "Embalagem", "Frete", "Outro"]
+        };
+
+        // Dados principais
+        let products = [];
+        let customers = [];
+        let transactions = [];
+        let tasks = [];
+        let notes = [];
+        let settings = { whatsapp: "5521999999999", storeName: "Thay & Day Acessórios" };
+        
+        // Estado da UI
+        let loggedIn = false;
+        let currentScreen = "dashboard";
+        let sidebarCollapsed = false;
+        let isMobile = window.innerWidth <= 768;
+        
+        // Filtros e estados
+        let viewMode = "grid";
+        let periodFilter = { start: "", end: "" };
+        let productSearch = "";
+        let productCategory = "";
+        let customerSearch = "";
+        let transactionFilter = "";
+        let tempImages = [];
+
+        // Estado da galeria de imagens
+        let currentGalleryProduct = null;
+        let currentImageIndex = 0;
+
+        // PWA Installation
+        let deferredPrompt = null;
+        let showInstallBanner = false;
+
+        // Detectar PWA
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallBanner = true;
+            render();
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                    showInstallBanner = false;
+                    render();
+                });
+            }
+        }
+
+        function closeInstallBanner() {
+            showInstallBanner = false;
+            render();
+        }
+
+        // Detectar mobile
+        window.addEventListener('resize', () => {
+            isMobile = window.innerWidth <= 768;
+            if (!isMobile) {
+                const sidebar = document.getElementById("sidebar");
+                if (sidebar) sidebar.classList.remove("mobile-open");
+            }
+        });
+
+        // ============================================
+        // FUNÇÕES AUXILIARES
+        // ============================================
+        function fmt(v) {
+            return `R$ ${Number(v).toFixed(2).replace(".", ",")}`;
+        }
+
+        function fmtDate(d) {
+            if (!d) return "";
+            return new Date(d + "T00:00:00").toLocaleDateString("pt-BR");
+        }
+
+        function fmtDateTime(d) {
+            if (!d) return "";
+            return new Date(d).toLocaleString("pt-BR");
+        }
+
+        function genId(prefix, arr) {
+            const num = (arr.length + 1).toString().padStart(3, "0");
+            return `${prefix}${num}`;
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.createElement("div");
+            toast.className = `toast ${isError ? 'error' : ''}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function getMonthlyData() {
+            const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+            const filtered = transactions.filter(t => {
+                if (!periodFilter.start || !periodFilter.end) return true;
+                return t.date >= periodFilter.start && t.date <= periodFilter.end;
+            });
+
+            const monthlyMap = new Map();
+            filtered.forEach(t => {
+                const [year, month] = t.date.split("-");
+                const key = `${year}-${month}`;
+                if (!monthlyMap.has(key)) {
+                    monthlyMap.set(key, { income: 0, expense: 0, month: parseInt(month), year: parseInt(year) });
+                }
+                const data = monthlyMap.get(key);
+                if (t.type === "income") data.income += t.amount;
+                else data.expense += t.amount;
+            });
+
+            return Array.from(monthlyMap.values())
+                .sort((a, b) => a.year - b.year || a.month - b.month)
+                .map(d => ({ month: months[d.month - 1], income: d.income, expense: d.expense }));
+        }
+
+        function exportCSV(data, cols, filename) {
+            if (data.length === 0) {
+                showToast("Nenhum dado para exportar", true);
+                return;
+            }
+            const csv = [cols.map(c => c.label).join(";"),
+                ...data.map(row => cols.map(c => {
+                    const v = row[c.key];
+                    return typeof v === "number" ? String(v).replace(".", ",") : (v || "");
+                }).join(";"))
+            ].join("\n");
+            const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast("Arquivo exportado com sucesso!");
+        }
+
+        // ============================================
+        // FUNÇÕES DE UPLOAD DE IMAGEM
+        // ============================================
+        function handleCameraCapture() {
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = "image/*";
+            input.capture = "environment";
+            input.multiple = false;
+            
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    if (tempImages.length >= 3) {
+                        showToast("Máximo de 3 imagens permitido!", true);
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        tempImages.push(event.target.result);
+                        const title = document.getElementById("modal-title")?.textContent || "";
+                        const isEdit = title.includes("Editar");
+                        preserveFormAndRerender(isEdit);
+                        showToast("Imagem adicionada!");
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        function handleGalleryUpload() {
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = "image/*";
+            input.multiple = true;
+            
+            input.onchange = (e) => {
+                const files = Array.from(e.target.files);
+                let addedCount = 0;
+                
+                files.forEach(file => {
+                    if (tempImages.length >= 3) {
+                        if (addedCount === 0) showToast("Máximo de 3 imagens permitido!", true);
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        tempImages.push(event.target.result);
+                        addedCount++;
+                        const title = document.getElementById("modal-title")?.textContent || "";
+                        const isEdit = title.includes("Editar");
+                        preserveFormAndRerender(isEdit);
+                        if (addedCount === files.length) {
+                            showToast(`${addedCount} imagem(ns) adicionada(s)!`);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            };
+            input.click();
+        }
+
+        function removeImage(index) {
+            tempImages.splice(index, 1);
+            const title = document.getElementById("modal-title")?.textContent || "";
+            const isEdit = title.includes("Editar");
+            preserveFormAndRerender(isEdit);
+            showToast("Imagem removida!");
+        }
+
+        function preserveFormAndRerender(isEdit) {
+            const currentName = document.getElementById("prod-name")?.value || "";
+            const currentCategory = document.getElementById("prod-category")?.value || CATS[0];
+            const currentPrice = document.getElementById("prod-price")?.value || "";
+            const currentCost = document.getElementById("prod-cost")?.value || "";
+            const currentStock = document.getElementById("prod-stock")?.value || "";
+            const currentDesc = document.getElementById("prod-desc")?.value || "";
+            
+            renderProductFormWithData(isEdit, {
+                name: currentName,
+                category: currentCategory,
+                price: currentPrice,
+                cost: currentCost,
+                stock: currentStock,
+                description: currentDesc,
+                images: tempImages
+            });
+        }
+
+        function renderProductFormWithData(isEdit, data) {
+            const modalBody = document.getElementById("modal-body");
+            if (!modalBody) return;
+            
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Nome *</label>
+                    <input type="text" id="prod-name" value="${escapeHtml(data.name)}" style="font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Categoria</label>
+                    <select id="prod-category" style="font-size: 16px;">
+                        ${CATS.map(c => `<option value="${c}" ${data.category === c ? 'selected' : ''}>${c}</option>`).join("")}
+                    </select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                    <div>
+                        <label style="font-size: 12px; font-weight: 600;">Preço *</label>
+                        <input type="number" id="prod-price" value="${data.price}" step="0.01" style="font-size: 16px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 600;">Custo</label>
+                        <input type="number" id="prod-cost" value="${data.cost}" step="0.01" style="font-size: 16px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 600;">Estoque</label>
+                        <input type="number" id="prod-stock" value="${data.stock}" style="font-size: 16px;">
+                    </div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Descrição</label>
+                    <textarea id="prod-desc" rows="3" style="font-size: 16px;">${escapeHtml(data.description)}</textarea>
+                </div>
+                <div>
+                    <label style="font-size: 12px; font-weight: 600;">Imagens (máx 3)</label>
+                    <div id="image-upload-container" class="image-upload-grid"></div>
+                    <div class="upload-options">
+                        <button type="button" id="camera-btn" class="upload-btn">📸 Tirar Foto</button>
+                        <button type="button" id="gallery-btn" class="upload-btn">🖼️ Escolher da Galeria</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 20px;">
+                    <button id="cancel-modal" class="btn-outline" style="flex: 1;">Cancelar</button>
+                    <button id="save-modal" class="btn-pink" style="flex: 2;">✓ Salvar</button>
+                </div>
+            `;
+            
+            const uploadContainer = document.getElementById("image-upload-container");
+            if (uploadContainer) {
+                uploadContainer.innerHTML = `
+                    ${tempImages.map((img, idx) => `
+                        <div class="image-preview">
+                            <img src="${img}" alt="Preview">
+                            <button class="remove-image-btn" data-index="${idx}">✕</button>
+                        </div>
+                    `).join("")}
+                    ${tempImages.length === 0 ? '<div class="upload-area" style="grid-column: 1 / -1; min-height: 80px;"><div style="font-size: 32px;">📷</div><div style="font-size: 12px;">Nenhuma imagem adicionada</div></div>' : ''}
+                `;
+                
+                document.querySelectorAll(".remove-image-btn").forEach(btn => {
+                    btn.onclick = () => removeImage(parseInt(btn.dataset.index));
+                });
+            }
+            
+            const cameraBtn = document.getElementById("camera-btn");
+            const galleryBtn = document.getElementById("gallery-btn");
+            const cancelBtn = document.getElementById("cancel-modal");
+            const saveBtn = document.getElementById("save-modal");
+            
+            if (cameraBtn) cameraBtn.onclick = handleCameraCapture;
+            if (galleryBtn) galleryBtn.onclick = handleGalleryUpload;
+            if (cancelBtn) cancelBtn.onclick = () => {
+                const modal = document.getElementById("modal");
+                modal.classList.remove("show");
+                tempImages = [];
+            };
+            if (saveBtn) {
+                saveBtn.onclick = () => {
+                    const name = document.getElementById("prod-name").value.trim();
+                    const price = parseFloat(document.getElementById("prod-price").value);
+                    if (!name) {
+                        showToast("Nome é obrigatório!", true);
+                        return;
+                    }
+                    if (!price || isNaN(price)) {
+                        showToast("Preço é obrigatório!", true);
+                        return;
+                    }
+                    
+                    const productData = {
+                        name: name,
+                        price: price,
+                        category: document.getElementById("prod-category").value,
+                        cost: parseFloat(document.getElementById("prod-cost").value) || 0,
+                        stock: parseInt(document.getElementById("prod-stock").value) || 0,
+                        description: document.getElementById("prod-desc").value,
+                        images: [...tempImages]
+                    };
+                    
+                    if (isEdit) {
+                        const productId = window.currentEditProductId;
+                        if (productId) {
+                            products = products.map(p => p.id === productId ? { ...productData, id: productId } : p);
+                            showToast("Produto atualizado!");
+                        }
+                    } else {
+                        productData.id = genId("TD", products);
+                        products.push(productData);
+                        showToast("Produto cadastrado!");
+                    }
+                    
+                    const modal = document.getElementById("modal");
+                    modal.classList.remove("show");
+                    tempImages = [];
+                    render();
+                };
+            }
+        }
+
+        // ============================================
+        // FUNÇÕES DE GALERIA DE IMAGENS
+        // ============================================
+        function openProductGallery(productId) {
+            const product = products.find(p => p.id == productId);
+            if (product && product.images && product.images.length > 0) {
+                currentGalleryProduct = product;
+                currentImageIndex = 0;
+                updateGalleryModal();
+                const modal = document.getElementById("image-gallery-modal");
+                if (modal) modal.classList.add("show");
+            } else {
+                showToast("Este produto não possui imagens", true);
+            }
+        }
+
+        function updateGalleryModal() {
+            if (!currentGalleryProduct) return;
+            const img = document.getElementById("gallery-image");
+            const counter = document.getElementById("gallery-counter");
+            if (img && counter) {
+                img.src = currentGalleryProduct.images[currentImageIndex];
+                counter.textContent = `${currentImageIndex + 1} / ${currentGalleryProduct.images.length}`;
+            }
+        }
+
+        function nextGalleryImage() {
+            if (currentGalleryProduct && currentImageIndex < currentGalleryProduct.images.length - 1) {
+                currentImageIndex++;
+                updateGalleryModal();
+            }
+        }
+
+        function prevGalleryImage() {
+            if (currentGalleryProduct && currentImageIndex > 0) {
+                currentImageIndex--;
+                updateGalleryModal();
+            }
+        }
+
+        function closeGalleryModal() {
+            const modal = document.getElementById("image-gallery-modal");
+            if (modal) modal.classList.remove("show");
+            currentGalleryProduct = null;
+            currentImageIndex = 0;
+        }
+
+        // ============================================
+        // COMPARTILHAMENTO DO CATÁLOGO
+        // ============================================
+        function generatePublicCatalogHTML() {
+            if (products.length === 0) {
+                showToast("Cadastre produtos antes de compartilhar o catálogo", true);
+                return;
+            }
+
+            const catalogData = {
+                products: products.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    category: p.category,
+                    price: p.price,
+                    description: p.description || "",
+                    images: p.images || []
+                })),
+                settings: { whatsapp: settings.whatsapp, storeName: settings.storeName }
+            };
+            
+            const htmlContent = generateCatalogHTMLContent(catalogData);
+            
+            const blob = new Blob([htmlContent], { type: "text/html" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `catalogo_${settings.storeName.replace(/\s/g, "_")}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Catálogo gerado! Verifique sua pasta de downloads.");
+        }
+
+        function generateCatalogHTMLContent(catalogData) {
+            return `<!DOCTYPE html>
+            <html lang="pt-BR">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+                <title>${catalogData.settings.storeName} - Catálogo de Produtos</title>
+                <style>
+                    * { margin: 0; padding: 0; box-sizing: border-box; }
+                    body {
+                        font-family: 'Arial', sans-serif;
+                        background: #FDF0F5;
+                        min-height: 100vh;
+                    }
+                    :root {
+                        --bg: #FDF0F5;
+                        --card: #FFFFFF;
+                        --pink: #E8619A;
+                        --pink-dark: #C4457A;
+                        --pink-light: #FFE4EF;
+                        --gold: #C9A84C;
+                        --gold-light: #F2E4B8;
+                        --text: #2C1B2C;
+                        --text-sub: #7A4F7A;
+                        --success: #4CAF87;
+                    }
+                    .header {
+                        background: var(--card);
+                        border-bottom: 1.5px solid var(--gold);
+                        padding: 16px 24px;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        flex-wrap: wrap;
+                        gap: 12px;
+                        position: sticky;
+                        top: 0;
+                        z-index: 100;
+                    }
+                    .logo {
+                        font-size: 24px;
+                        font-weight: 700;
+                        color: var(--text);
+                    }
+                    .content {
+                        padding: 24px;
+                        max-width: 1400px;
+                        margin: 0 auto;
+                    }
+                    .card {
+                        background: var(--card);
+                        border-radius: 16px;
+                        border: 1px solid var(--gold-light);
+                        overflow: hidden;
+                        transition: transform 0.3s;
+                    }
+                    .card:hover {
+                        transform: translateY(-4px);
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+                    }
+                    .grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                        gap: 24px;
+                    }
+                    .product-image {
+                        height: 250px;
+                        background: var(--pink-light);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        cursor: pointer;
+                        position: relative;
+                        overflow: hidden;
+                    }
+                    .product-image img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                    }
+                    .product-info {
+                        padding: 16px;
+                    }
+                    .product-name {
+                        font-size: 18px;
+                        font-weight: 700;
+                        margin-bottom: 4px;
+                    }
+                    .product-category {
+                        font-size: 12px;
+                        color: var(--text-sub);
+                        margin-bottom: 8px;
+                    }
+                    .product-price {
+                        font-size: 22px;
+                        font-weight: 900;
+                        color: var(--pink);
+                        margin: 8px 0;
+                    }
+                    .whatsapp-btn {
+                        width: 100%;
+                        background: #25D366;
+                        color: white;
+                        border: none;
+                        border-radius: 10px;
+                        padding: 12px;
+                        font-size: 16px;
+                        font-weight: 700;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        transition: all 0.3s;
+                    }
+                    .search-bar {
+                        position: relative;
+                        margin-bottom: 24px;
+                    }
+                    .search-bar input {
+                        width: 100%;
+                        padding: 14px 14px 14px 48px;
+                        border-radius: 50px;
+                        border: 1.5px solid var(--gold-light);
+                        font-size: 16px;
+                    }
+                    .search-icon {
+                        position: absolute;
+                        left: 18px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        font-size: 20px;
+                    }
+                    .filter-buttons {
+                        display: flex;
+                        gap: 8px;
+                        flex-wrap: wrap;
+                        margin-bottom: 24px;
+                    }
+                    .filter-btn {
+                        background: var(--pink-light);
+                        border: none;
+                        border-radius: 20px;
+                        padding: 8px 16px;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                    }
+                    .filter-btn:hover, .filter-btn.active {
+                        background: var(--pink);
+                        color: white;
+                    }
+                    .image-modal {
+                        position: fixed;
+                        inset: 0;
+                        background: rgba(0,0,0,0.95);
+                        z-index: 1000;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        visibility: hidden;
+                        opacity: 0;
+                        transition: all 0.3s;
+                    }
+                    .image-modal.show {
+                        visibility: visible;
+                        opacity: 1;
+                    }
+                    .gallery-container {
+                        position: relative;
+                        width: 100%;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                    .gallery-image {
+                        max-width: 85vw;
+                        max-height: 85vh;
+                        object-fit: contain;
+                    }
+                    .gallery-nav {
+                        position: absolute;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        background: rgba(255,255,255,0.3);
+                        border: none;
+                        border-radius: 50%;
+                        width: 50px;
+                        height: 50px;
+                        cursor: pointer;
+                        font-size: 24px;
+                    }
+                    .gallery-prev { left: 20px; }
+                    .gallery-next { right: 20px; }
+                    .gallery-close {
+                        position: absolute;
+                        top: 20px;
+                        right: 20px;
+                        background: rgba(255,255,255,0.3);
+                        border: none;
+                        border-radius: 50%;
+                        width: 40px;
+                        height: 40px;
+                        cursor: pointer;
+                    }
+                    .gallery-counter {
+                        position: absolute;
+                        bottom: 20px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        background: rgba(0,0,0,0.7);
+                        color: white;
+                        padding: 6px 12px;
+                        border-radius: 20px;
+                    }
+                    @media (max-width: 768px) {
+                        .grid { grid-template-columns: 1fr; }
+                        .header { flex-direction: column; text-align: center; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <div class="logo">✨ ${catalogData.settings.storeName}</div>
+                    <div>📱 Catálogo Online</div>
+                </div>
+                <div class="content">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Buscar produto...">
+                    </div>
+                    <div class="filter-buttons" id="filterButtons">
+                        <button class="filter-btn active" data-cat="">Todos</button>
+                        ${CATS.map(c => `<button class="filter-btn" data-cat="${c}">${c}</button>`).join('')}
+                    </div>
+                    <div class="grid" id="productsGrid"></div>
+                </div>
+                
+                <div id="imageModal" class="image-modal">
+                    <div class="gallery-container">
+                        <button class="gallery-nav gallery-prev" id="prevImage">❮</button>
+                        <img id="galleryImage" class="gallery-image" src="">
+                        <button class="gallery-nav gallery-next" id="nextImage">❯</button>
+                        <button class="gallery-close" id="closeGallery">✕</button>
+                        <div id="imageCounter" class="gallery-counter"></div>
+                    </div>
+                </div>
+                
+                <script>
+                    const products = ${JSON.stringify(catalogData.products)};
+                    const whatsappNumber = "${catalogData.settings.whatsapp.replace(/\D/g, "")}";
+                    let currentFilter = "";
+                    let currentSearch = "";
+                    let currentGalleryImages = [];
+                    let currentGalleryIndex = 0;
+                    
+                    function formatPrice(price) {
+                        return "R$ " + price.toFixed(2).replace(".", ",");
+                    }
+                    
+                    function renderProducts() {
+                        const filtered = products.filter(p => {
+                            const matchSearch = !currentSearch || p.name.toLowerCase().includes(currentSearch.toLowerCase()) || p.id.toLowerCase().includes(currentSearch.toLowerCase());
+                            const matchCat = !currentFilter || p.category === currentFilter;
+                            return matchSearch && matchCat;
+                        });
+                        
+                        const grid = document.getElementById("productsGrid");
+                        if (!grid) return;
+                        
+                        if (filtered.length === 0) {
+                            grid.innerHTML = '<div style="text-align: center; padding: 40px;">Nenhum produto encontrado 😢</div>';
+                            return;
+                        }
+                        
+                        grid.innerHTML = filtered.map(p => \`
+                            <div class="card">
+                                <div class="product-image" onclick="openGallery('\${p.id}')">
+                                    \${p.images && p.images[0] ? 
+                                        '<img src="' + p.images[0] + '" alt="' + p.name + '">' : 
+                                        '<span style="font-size: 48px;">📷</span>'
+                                    }
+                                    \${p.images && p.images.length > 1 ? '<div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: white; border-radius: 20px; padding: 2px 8px; font-size: 11px;">📸 +' + p.images.length + '</div>' : ''}
+                                </div>
+                                <div class="product-info">
+                                    <div class="product-name">\${p.name}</div>
+                                    <div class="product-category">\${p.category}</div>
+                                    <div class="product-price">\${formatPrice(p.price)}</div>
+                                    <button class="whatsapp-btn" onclick="buyProduct('\${p.name}', '\${formatPrice(p.price)}')">
+                                        💬 COMPRAR VIA WHATSAPP
+                                    </button>
+                                </div>
+                            </div>
+                        \`).join("");
+                    }
+                    
+                    function openGallery(productId) {
+                        const product = products.find(p => p.id == productId);
+                        if (product && product.images && product.images.length > 0) {
+                            currentGalleryImages = product.images;
+                            currentGalleryIndex = 0;
+                            updateGallery();
+                            document.getElementById("imageModal").classList.add("show");
+                        } else {
+                            alert("Este produto não possui imagens cadastradas.");
+                        }
+                    }
+                    
+                    function updateGallery() {
+                        const img = document.getElementById("galleryImage");
+                        const counter = document.getElementById("imageCounter");
+                        if (img && counter) {
+                            img.src = currentGalleryImages[currentGalleryIndex];
+                            counter.textContent = \`\${currentGalleryIndex + 1} / \${currentGalleryImages.length}\`;
+                        }
+                    }
+                    
+                    function nextImage() {
+                        if (currentGalleryIndex < currentGalleryImages.length - 1) {
+                            currentGalleryIndex++;
+                            updateGallery();
+                        }
+                    }
+                    
+                    function prevImage() {
+                        if (currentGalleryIndex > 0) {
+                            currentGalleryIndex--;
+                            updateGallery();
+                        }
+                    }
+                    
+                    function buyProduct(name, price) {
+                        if (!whatsappNumber) {
+                            alert("Número de WhatsApp não configurado!");
+                            return;
+                        }
+                        const msg = encodeURIComponent(\`Olá! Vi o catálogo online e tenho interesse no produto:\\n*${name}*\\nPreço: ${price}\\n\\nPoderia me dar mais informações?\`);
+                        window.open(\`https://wa.me/\${whatsappNumber}?text=\${msg}\`, "_blank");
+                    }
+                    
+                    const searchInput = document.getElementById("searchInput");
+                    if (searchInput) {
+                        searchInput.addEventListener("input", (e) => {
+                            currentSearch = e.target.value;
+                            renderProducts();
+                        });
+                    }
+                    
+                    document.querySelectorAll(".filter-btn").forEach(btn => {
+                        btn.addEventListener("click", () => {
+                            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            currentFilter = btn.dataset.cat;
+                            renderProducts();
+                        });
+                    });
+                    
+                    document.getElementById("prevImage")?.addEventListener("click", prevImage);
+                    document.getElementById("nextImage")?.addEventListener("click", nextImage);
+                    document.getElementById("closeGallery")?.addEventListener("click", () => {
+                        document.getElementById("imageModal").classList.remove("show");
+                    });
+                    
+                    renderProducts();
+                    
+                    document.addEventListener("keydown", (e) => {
+                        const modal = document.getElementById("imageModal");
+                        if (modal && modal.classList.contains("show")) {
+                            if (e.key === "ArrowLeft") prevImage();
+                            if (e.key === "ArrowRight") nextImage();
+                            if (e.key === "Escape") modal.classList.remove("show");
+                        }
+                    });
+                <\/script>
+            </body>
+            </html>`;
+        }
+
+        // ============================================
+        // RENDERIZAÇÃO PRINCIPAL
+        // ============================================
+        function render() {
+            const app = document.getElementById("app");
+            if (!app) return;
+            
+            if (!loggedIn) {
+                app.innerHTML = renderLogin();
+                attachLoginEvents();
+            } else {
+                app.innerHTML = renderMain();
+                attachMainEvents();
+            }
+            
+            // Mostrar banner de instalação PWA se disponível
+            if (showInstallBanner && deferredPrompt && loggedIn) {
+                const installDiv = document.createElement("div");
+                installDiv.className = "install-banner";
+                installDiv.innerHTML = `
+                    <span>📱 Instale o aplicativo na tela inicial</span>
+                    <button id="install-btn">Instalar</button>
+                    <button id="close-install-btn" class="btn-outline" style="padding: 8px;">✕</button>
+                `;
+                document.body.appendChild(installDiv);
+                document.getElementById("install-btn")?.addEventListener("click", () => {
+                    installPWA();
+                    installDiv.remove();
+                });
+                document.getElementById("close-install-btn")?.addEventListener("click", () => {
+                    closeInstallBanner();
+                    installDiv.remove();
+                });
+            }
+        }
+
+        // ============================================
+        // TELA DE LOGIN - CORRIGIDA PARA MOBILE
+        // ============================================
+        function renderLogin() {
+            return `
+                <div class="login-container" onclick="preventKeyboardClose(event)">
+                    <div style="margin-bottom: 32px; text-align: center;">
+                        <div style="font-size: 42px; font-weight: 700; color: var(--text); margin-bottom: 8px;">
+                            Thay&Day Acessórios
+                        </div>
+                        <div style="font-size: 14px; color: var(--text-sub); letter-spacing: 1px;">
+                            Sistema de Gestão
+                        </div>
+                    </div>
+                    <div class="card-gold" style="width: 100%; max-width: 380px;">
+                        <div style="margin-bottom: 8px;">
+                            <div style="font-size: 12px; font-weight: 600; text-transform: uppercase;">Usuário</div>
+                            <input type="text" id="login-user" placeholder="admin" style="margin-top: 4px; font-size: 16px;" autocomplete="off">
+                        </div>
+                        <div style="margin-bottom: 16px; margin-top: 12px; position: relative;">
+                            <div style="font-size: 12px; font-weight: 600; text-transform: uppercase;">Senha</div>
+                            <input type="password" id="login-pass" placeholder="••••••••" style="margin-top: 4px; padding-right: 40px; font-size: 16px;" autocomplete="off">
+                            <button type="button" id="toggle-pass" style="position: absolute; right: 12px; bottom: 12px; background: none; border: none; cursor: pointer; font-size: 18px;">👁️</button>
+                        </div>
+                        <div id="login-error" style="color: var(--danger); font-size: 12px; margin-bottom: 10px; display: none;"></div>
+                        <button id="login-btn" class="btn-pink" style="width: 100%; justify-content: center; padding: 14px;">Entrar</button>
+                    </div>
+                    <div style="margin-top: 20px; background: var(--gold-light); border-radius: 10px; padding: 8px 16px; font-size: 12px; text-align: center;">
+                        <strong>Acesso demo:</strong> admin / thayday2024
+                    </div>
+                </div>
+            `;
+        }
+
+        function preventKeyboardClose(e) {
+            e.stopPropagation();
+        }
+
+        function attachLoginEvents() {
+            const btn = document.getElementById("login-btn");
+            const user = document.getElementById("login-user");
+            const pass = document.getElementById("login-pass");
+            const toggle = document.getElementById("toggle-pass");
+            const errorDiv = document.getElementById("login-error");
+
+            // Garantir que os inputs tenham foco e teclado funcione
+            if (user) {
+                user.addEventListener('click', (e) => e.stopPropagation());
+                user.addEventListener('touchstart', (e) => e.stopPropagation());
+            }
+            if (pass) {
+                pass.addEventListener('click', (e) => e.stopPropagation());
+                pass.addEventListener('touchstart', (e) => e.stopPropagation());
+            }
+
+            if (toggle) {
+                toggle.onclick = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const type = pass.type === "password" ? "text" : "password";
+                    pass.type = type;
+                    toggle.textContent = type === "password" ? "👁️" : "🙈";
+                };
+            }
+
+            const doLogin = () => {
+                if (user.value === CREDS.username && pass.value === CREDS.password) {
+                    loggedIn = true;
+                    render();
+                } else {
+                    errorDiv.style.display = "block";
+                    errorDiv.textContent = "Usuário ou senha incorretos.";
+                }
+            };
+
+            if (btn) btn.onclick = (e) => {
+                e.preventDefault();
+                doLogin();
+            };
+            if (pass) pass.onkeydown = (e) => { if (e.key === "Enter") doLogin(); };
+        }
+
+        // ============================================
+        // TELA PRINCIPAL COM SIDEBAR
+        // ============================================
+        function renderMain() {
+            const menuItems = [
+                { id: "dashboard", icon: "📊", label: "Dashboard" },
+                { id: "catalog", icon: "🛍️", label: "Catálogo" },
+                { id: "products", icon: "📦", label: "Produtos" },
+                { id: "customers", icon: "👥", label: "Clientes" },
+                { id: "cashflow", icon: "💰", label: "Fluxo de Caixa" },
+                { id: "agenda", icon: "📅", label: "Agenda" },
+                { id: "notes", icon: "📝", label: "Anotações" },
+                { id: "reports", icon: "📈", label: "Relatórios" },
+                { id: "settings", icon: "⚙️", label: "Configurações" }
+            ];
+
+            return `
+                <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+                <div class="app-wrapper">
+                    <div class="sidebar ${sidebarCollapsed && !isMobile ? 'collapsed' : ''}" id="sidebar">
+                        <div class="sidebar-header">
+                            ${(!sidebarCollapsed || isMobile) ? '<div class="logo">Thay&Day</div>' : ''}
+                            ${!isMobile ? `<button class="toggle-sidebar" id="toggle-sidebar">${sidebarCollapsed ? '→' : '←'}</button>` : ''}
+                        </div>
+                        <div class="nav-menu">
+                            ${menuItems.map(item => `
+                                <div class="nav-item ${currentScreen === item.id ? 'active' : ''}" data-screen="${item.id}">
+                                    <span>${item.icon}</span>
+                                    <span>${item.label}</span>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                    <div class="main-content ${sidebarCollapsed && !isMobile ? 'expanded' : ''}" id="main-content">
+                        <div class="top-header">
+                            <button id="share-catalog-btn" class="btn-gold" style="padding: 8px 16px;">🔗 Gerar Catálogo</button>
+                            <button id="logout-btn" class="btn-outline" style="padding: 8px 16px;">🚪 Sair</button>
+                        </div>
+                        <div class="content-area">
+                            ${renderCurrentScreen()}
+                        </div>
+                    </div>
+                </div>
+                ${renderModals()}
+                ${renderImageGalleryModal()}
+            `;
+        }
+
+        function renderImageGalleryModal() {
+            return `
+                <div id="image-gallery-modal" class="image-gallery-modal">
+                    <div class="gallery-container">
+                        <button class="gallery-nav gallery-prev" id="gallery-prev">❮</button>
+                        <img id="gallery-image" class="gallery-image" src="" alt="Imagem do produto">
+                        <button class="gallery-nav gallery-next" id="gallery-next">❯</button>
+                        <button class="gallery-close" id="gallery-close">✕</button>
+                        <div id="gallery-counter" class="gallery-counter"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderModals() {
+            return `
+                <div id="modal" class="modal">
+                    <div class="modal-content">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <div id="modal-title" style="font-size: 22px; font-weight: 600;"></div>
+                            <button id="close-modal" style="background: var(--pink-light); border: none; border-radius: 20px; width: 36px; height: 36px; cursor: pointer;">✕</button>
+                        </div>
+                        <div id="modal-body"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCurrentScreen() {
+            switch (currentScreen) {
+                case "dashboard": return renderDashboard();
+                case "catalog": return renderCatalog();
+                case "products": return renderProducts();
+                case "customers": return renderCustomers();
+                case "cashflow": return renderCashFlow();
+                case "agenda": return renderAgenda();
+                case "notes": return renderNotes();
+                case "reports": return renderReports();
+                case "settings": return renderSettings();
+                default: return renderDashboard();
+            }
+        }
+
+        // ============================================
+        // DASHBOARD
+        // ============================================
+        function renderDashboard() {
+            const filteredTransactions = periodFilter.start && periodFilter.end
+                ? transactions.filter(t => t.date >= periodFilter.start && t.date <= periodFilter.end)
+                : transactions;
+
+            const income = filteredTransactions.filter(t => t.type === "income").reduce((a, t) => a + t.amount, 0);
+            const expense = filteredTransactions.filter(t => t.type === "expense").reduce((a, t) => a + t.amount, 0);
+            const balance = income - expense;
+            const recent = [...filteredTransactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+            const today = new Date().toISOString().slice(0, 10);
+            const upcomingTasks = tasks.filter(t => t.reminder && t.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+
+            return `
+                <div>
+                    <div style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Painel de Gestão</div>
+                    
+                    <div class="card">
+                        <div style="font-size: 12px; font-weight: 600; text-transform: uppercase;">Filtrar por período</div>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+                            <input type="date" id="period-start" value="${periodFilter.start}" style="width: auto; flex: 1;">
+                            <span style="align-self: center;">até</span>
+                            <input type="date" id="period-end" value="${periodFilter.end}" style="width: auto; flex: 1;">
+                            <button id="clear-period" class="btn-outline">Limpar</button>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        ${renderStatCard("Saldo Atual", fmt(balance), balance >= 0 ? "#4CAF87" : "#E85C5C")}
+                        ${renderStatCard("Receitas", fmt(income), "#4CAF87")}
+                        ${renderStatCard("Despesas", fmt(expense), "#E85C5C")}
+                        ${renderStatCard("Produtos", products.length, "#C9A84C")}
+                        ${renderStatCard("Clientes", customers.length, "#E8619A")}
+                    </div>
+                    
+                    ${upcomingTasks.length > 0 ? `
+                        <div class="card">
+                            <div style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">📅 Próximos Compromissos</div>
+                            ${upcomingTasks.map(t => `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--pink-light);">
+                                    <div>
+                                        <div style="font-weight: 600;">${escapeHtml(t.title)}</div>
+                                        <div style="font-size: 12px;">${fmtDate(t.date)}</div>
+                                    </div>
+                                    <span class="reminder-badge">🔔</span>
+                                </div>
+                            `).join("")}
+                        </div>
+                    ` : ''}
+                    
+                    <div class="card">
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">Últimas Movimentações</div>
+                        ${recent.map(t => `
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--pink-light);">
+                                <div>
+                                    <div style="font-size: 14px; font-weight: 600;">${escapeHtml(t.desc)}</div>
+                                    <div style="font-size: 12px;">${fmtDate(t.date)} · ${t.cat}</div>
+                                </div>
+                                <div style="font-weight: 800; font-size: 14px; color: ${t.type === "income" ? "#4CAF87" : "#E85C5C"}">
+                                    ${t.type === "income" ? "+" : "-"}${fmt(t.amount)}
+                                </div>
+                            </div>
+                        `).join("") || '<div style="text-align: center; padding: 20px;">Nenhuma movimentação</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStatCard(label, value, color) {
+            return `
+                <div class="card" style="display: flex; align-items: center; gap: 12px; margin-bottom: 0;">
+                    <div style="width: 48px; height: 48px; border-radius: 12px; background: ${color}22; display: flex; align-items: center; justify-content: center; font-size: 24px;">💰</div>
+                    <div>
+                        <div style="font-size: 12px; font-weight: 600; text-transform: uppercase;">${label}</div>
+                        <div style="font-size: 20px; font-weight: 800;">${value}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // CATÁLOGO
+        // ============================================
+        function renderCatalog() {
+            const filtered = products.filter(p => {
+                const q = productSearch.toLowerCase();
+                return (!q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)) &&
+                       (!productCategory || p.category === productCategory);
+            });
+
+            return `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div style="font-size: 28px; font-weight: 700;">Catálogo</div>
+                        <div style="display: flex; gap: 8px;">
+                            <button id="view-grid" class="btn-outline" style="padding: 8px;">⊞ Grade</button>
+                            <button id="view-list" class="btn-outline" style="padding: 8px;">☰ Lista</button>
+                        </div>
+                    </div>
+                    
+                    <div style="position: relative; margin-bottom: 16px;">
+                        <input type="text" id="catalog-search" placeholder="Buscar produto..." value="${escapeHtml(productSearch)}" style="padding-left: 38px; font-size: 16px;">
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);">🔍</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+                        <button class="cat-filter ${!productCategory ? 'active-filter' : ''}" data-cat="">Todos</button>
+                        ${CATS.map(c => `<button class="cat-filter ${productCategory === c ? 'active-filter' : ''}" data-cat="${c}">${c}</button>`).join("")}
+                    </div>
+                    
+                    <div id="catalog-container" class="${viewMode === 'grid' ? 'grid-3' : ''}">
+                        ${viewMode === 'grid' ? renderCatalogGrid(filtered) : renderCatalogList(filtered)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCatalogGrid(productsList) {
+            if (productsList.length === 0) return '<div style="text-align: center; padding: 40px;">Nenhum produto encontrado.</div>';
+            
+            return productsList.map(p => `
+                <div class="card" style="overflow: hidden; padding: 0;">
+                    <div style="position: relative; height: 200px; background: var(--pink-light); cursor: pointer;" onclick="openProductGallery('${p.id}')">
+                        ${p.images && p.images[0] ? 
+                            `<img src="${p.images[0]}" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHtml(p.name)}">` :
+                            '<div style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 40px;">📷</div>'
+                        }
+                        ${p.images && p.images.length > 1 ? '<div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: white; border-radius: 20px; padding: 2px 8px; font-size: 11px;">📸 +' + p.images.length + '</div>' : ''}
+                        <div style="position: absolute; top: 8px; right: 8px; background: var(--gold-light); border-radius: 20px; padding: 3px 10px; font-size: 10px; font-weight: 700;">${p.id}</div>
+                    </div>
+                    <div style="padding: 12px;">
+                        <div style="font-size: 16px; font-weight: 700;">${escapeHtml(p.name)}</div>
+                        <div style="font-size: 12px; color: var(--text-light);">${p.category}</div>
+                        <div style="font-weight: 900; font-size: 18px; color: var(--pink); margin: 8px 0;">${fmt(p.price)}</div>
+                        <button class="whatsapp-btn-catalog" data-id="${p.id}" style="width: 100%; background: #25D366; color: #fff; border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer;">💬 COMPRAR</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderCatalogList(productsList) {
+            if (productsList.length === 0) return '<div style="text-align: center; padding: 40px;">Nenhum produto encontrado.</div>';
+            
+            return productsList.map(p => `
+                <div class="card">
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                        <div style="width: 100px; height: 100px; background: var(--pink-light); border-radius: 8px; cursor: pointer; overflow: hidden;" onclick="openProductGallery('${p.id}')">
+                            ${p.images && p.images[0] ? 
+                                `<img src="${p.images[0]}" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHtml(p.name)}">` :
+                                '<div style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 30px;">📷</div>'
+                            }
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 700; font-size: 16px;">${escapeHtml(p.name)}</div>
+                            <div style="font-size: 12px;">${p.id} · ${p.category}</div>
+                            <div style="font-weight: 900; font-size: 18px; color: var(--pink); margin-top: 8px;">${fmt(p.price)}</div>
+                            <button class="whatsapp-btn-catalog" data-id="${p.id}" style="margin-top: 8px; background: #25D366; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer;">💬 COMPRAR</button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // ============================================
+        // PRODUTOS
+        // ============================================
+        function showProductModal(product = null) {
+            const isEdit = !!product;
+            const modal = document.getElementById("modal");
+            const title = document.getElementById("modal-title");
+            
+            if (product) {
+                window.currentEditProductId = product.id;
+                tempImages = product.images ? [...product.images] : [];
+            } else {
+                window.currentEditProductId = null;
+                tempImages = [];
+            }
+            
+            title.textContent = isEdit ? "Editar Produto" : "Novo Produto";
+            
+            renderProductFormWithData(isEdit, {
+                name: product?.name || "",
+                category: product?.category || CATS[0],
+                price: product?.price || "",
+                cost: product?.cost || "",
+                stock: product?.stock || "",
+                description: product?.description || "",
+                images: tempImages
+            });
+            
+            modal.classList.add("show");
+        }
+
+        function renderProducts() {
+            const filtered = products.filter(p => {
+                const q = productSearch.toLowerCase();
+                return !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+            });
+
+            return `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <div style="font-size: 28px; font-weight: 700;">Produtos</div>
+                            <div style="font-size: 14px;">${products.length} itens</div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button id="prod-view-grid" class="btn-outline">⊞ Grade</button>
+                            <button id="prod-view-list" class="btn-outline">☰ Lista</button>
+                            <button id="add-product" class="btn-pink">+ Novo</button>
+                        </div>
+                    </div>
+                    
+                    <div style="position: relative; margin-bottom: 16px;">
+                        <input type="text" id="product-search" placeholder="Buscar produto..." value="${escapeHtml(productSearch)}" style="padding-left: 38px; font-size: 16px;">
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);">🔍</span>
+                    </div>
+                    
+                    <div id="products-container" class="${viewMode === 'grid' ? 'grid-3' : ''}">
+                        ${viewMode === 'grid' ? renderProductsGrid(filtered) : renderProductsList(filtered)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProductsGrid(productsList) {
+            if (productsList.length === 0) return '<div style="text-align: center; padding: 40px;">Nenhum produto encontrado.</div>';
+            
+            return productsList.map(p => `
+                <div class="card" style="overflow: hidden; padding: 0;">
+                    <div style="position: relative; height: 160px; background: var(--pink-light); cursor: pointer;" onclick="openProductGallery('${p.id}')">
+                        ${p.images && p.images[0] ? `<img src="${p.images[0]}" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHtml(p.name)}">` : '<div style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 32px;">📷</div>'}
+                        <div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 4px;">
+                            <button class="edit-product" data-id="${p.id}" style="background: var(--gold-light); border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer;">✏️</button>
+                            <button class="delete-product" data-id="${p.id}" style="background: #FFE4E4; border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer;">🗑️</button>
+                        </div>
+                    </div>
+                    <div style="padding: 12px;">
+                        <div style="font-weight: 700;">${escapeHtml(p.name)}</div>
+                        <div style="font-size: 12px;">${p.id} · ${p.category}</div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                            <span style="font-weight: 800; color: var(--pink);">${fmt(p.price)}</span>
+                            <span class="badge">${p.stock} un.</span>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderProductsList(productsList) {
+            if (productsList.length === 0) return '<div style="text-align: center; padding: 40px;">Nenhum produto encontrado.</div>';
+            
+            return productsList.map(p => `
+                <div class="card">
+                    <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+                        <div style="width: 60px; height: 60px; background: var(--pink-light); border-radius: 8px; cursor: pointer; overflow: hidden;" onclick="openProductGallery('${p.id}')">
+                            ${p.images && p.images[0] ? `<img src="${p.images[0]}" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHtml(p.name)}">` : '<div style="display: flex; align-items: center; justify-content: center; height: 100%;">📷</div>'}
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <div style="font-weight: 700;">${escapeHtml(p.name)}</div>
+                            <div style="font-size: 12px;">${p.id} · ${p.category}</div>
+                            <div style="display: flex; gap: 16px; margin-top: 4px; flex-wrap: wrap;">
+                                <span style="font-weight: 800; color: var(--pink);">${fmt(p.price)}</span>
+                                <span>Estoque: ${p.stock}</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 4px;">
+                            <button class="edit-product" data-id="${p.id}" class="btn-outline">✏️</button>
+                            <button class="delete-product" data-id="${p.id}" class="btn-outline">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // ============================================
+        // CLIENTES (simplificado mas funcional)
+        // ============================================
+        function renderCustomers() {
+            const filtered = customers.filter(c => {
+                const q = customerSearch.toLowerCase();
+                return !q || c.name.toLowerCase().includes(q) || c.phone.includes(q);
+            });
+
+            return `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <div style="font-size: 28px; font-weight: 700;">Clientes</div>
+                            <div style="font-size: 14px;">${customers.length} cadastrados</div>
+                        </div>
+                        <button id="add-customer" class="btn-pink">+ Novo</button>
+                    </div>
+                    
+                    <div style="position: relative; margin-bottom: 16px;">
+                        <input type="text" id="customer-search" placeholder="Buscar cliente..." value="${escapeHtml(customerSearch)}" style="padding-left: 38px; font-size: 16px;">
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);">🔍</span>
+                    </div>
+                    
+                    <div class="grid-2">
+                        ${filtered.map(c => `
+                            <div class="card">
+                                <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 8px;">
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 16px;">${escapeHtml(c.name)}</div>
+                                        <div style="font-size: 12px;">${c.id}</div>
+                                        <div style="margin-top: 8px;">📞 ${c.phone}</div>
+                                        ${c.email ? `<div>✉️ ${escapeHtml(c.email)}</div>` : ''}
+                                        <div style="font-size: 12px; margin-top: 8px;">desde ${fmtDate(c.since)}</div>
+                                    </div>
+                                    <div style="display: flex; gap: 4px;">
+                                        <button class="edit-customer" data-id="${c.id}" style="background: var(--gold-light); border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer;">✏️</button>
+                                        <button class="delete-customer" data-id="${c.id}" style="background: #FFE4E4; border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer;">🗑️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join("")}
+                        ${filtered.length === 0 ? '<div style="text-align: center; padding: 40px;">Nenhum cliente encontrado.</div>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function showCustomerModal(customer = null) {
+            const isEdit = !!customer;
+            const modal = document.getElementById("modal");
+            const title = document.getElementById("modal-title");
+            const body = document.getElementById("modal-body");
+            
+            title.textContent = isEdit ? "Editar Cliente" : "Novo Cliente";
+            body.innerHTML = `
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Nome *</label>
+                    <input type="text" id="cust-name" value="${escapeHtml(customer?.name || '')}" style="font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Telefone *</label>
+                    <input type="text" id="cust-phone" value="${customer?.phone || ''}" style="font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">E-mail</label>
+                    <input type="email" id="cust-email" value="${escapeHtml(customer?.email || '')}" style="font-size: 16px;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                    <div>
+                        <label style="font-size: 12px; font-weight: 600;">Nascimento</label>
+                        <input type="date" id="cust-birth" value="${customer?.birth || ''}" style="font-size: 16px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 600;">Cliente desde</label>
+                        <input type="date" id="cust-since" value="${customer?.since || new Date().toISOString().slice(0, 10)}" style="font-size: 16px;">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button id="cancel-modal" class="btn-outline" style="flex: 1;">Cancelar</button>
+                    <button id="save-modal" class="btn-pink" style="flex: 2;">✓ Salvar</button>
+                </div>
+            `;
+            
+            modal.classList.add("show");
+            document.getElementById("cancel-modal").onclick = () => modal.classList.remove("show");
+            document.getElementById("save-modal").onclick = () => {
+                const name = document.getElementById("cust-name").value.trim();
+                const phone = document.getElementById("cust-phone").value.trim();
+                if (!name) {
+                    showToast("Nome é obrigatório!", true);
+                    return;
+                }
+                if (!phone) {
+                    showToast("Telefone é obrigatório!", true);
+                    return;
+                }
+                
+                const newCustomer = {
+                    id: customer?.id || genId("CL", customers),
+                    name: name,
+                    phone: phone,
+                    email: document.getElementById("cust-email").value,
+                    birth: document.getElementById("cust-birth").value,
+                    since: document.getElementById("cust-since").value
+                };
+                
+                if (isEdit) {
+                    customers = customers.map(c => c.id === customer.id ? newCustomer : c);
+                    showToast("Cliente atualizado!");
+                } else {
+                    customers.push(newCustomer);
+                    showToast("Cliente cadastrado!");
+                }
+                
+                modal.classList.remove("show");
+                render();
+            };
+        }
+
+        // ============================================
+        // FLUXO DE CAIXA (simplificado)
+        // ============================================
+        function renderCashFlow() {
+            const income = transactions.filter(t => t.type === "income").reduce((a, t) => a + t.amount, 0);
+            const expense = transactions.filter(t => t.type === "expense").reduce((a, t) => a + t.amount, 0);
+            const balance = income - expense;
+            const filtered = transactions.filter(t => !transactionFilter || t.type === transactionFilter).sort((a, b) => b.date.localeCompare(a.date));
+
+            return `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div style="font-size: 28px; font-weight: 700;">Fluxo de Caixa</div>
+                        <button id="add-transaction" class="btn-pink">+ Nova</button>
+                    </div>
+                    
+                    <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+                        <div class="card" style="text-align: center;"><div style="font-size: 12px; font-weight: 600;">Saldo</div><div style="font-weight: 900; font-size: 18px; color: ${balance >= 0 ? "#4CAF87" : "#E85C5C"}">${fmt(balance)}</div></div>
+                        <div class="card" style="text-align: center;"><div style="font-size: 12px; font-weight: 600;">Entradas</div><div style="font-weight: 900; font-size: 18px; color: #4CAF87">${fmt(income)}</div></div>
+                        <div class="card" style="text-align: center;"><div style="font-size: 12px; font-weight: 600;">Saídas</div><div style="font-weight: 900; font-size: 18px; color: #E85C5C">${fmt(expense)}</div></div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+                        <button class="tx-filter ${!transactionFilter ? 'active-filter' : ''}" data-filter="">Todos</button>
+                        <button class="tx-filter ${transactionFilter === 'income' ? 'active-filter' : ''}" data-filter="income">Entradas</button>
+                        <button class="tx-filter ${transactionFilter === 'expense' ? 'active-filter' : ''}" data-filter="expense">Saídas</button>
+                    </div>
+                    
+                    ${filtered.map(t => `
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                <div>
+                                    <div style="font-weight: 600;">${escapeHtml(t.desc)}</div>
+                                    <div style="font-size: 12px;">${fmtDate(t.date)} · ${t.cat}</div>
+                                </div>
+                                <div style="font-weight: 800; color: ${t.type === "income" ? "#4CAF87" : "#E85C5C"}">
+                                    ${t.type === "income" ? "+" : "-"}${fmt(t.amount)}
+                                </div>
+                            </div>
+                        </div>
+                    `).join("")}
+                    ${filtered.length === 0 ? '<div style="text-align: center; padding: 40px;">Nenhuma movimentação encontrada.</div>' : ''}
+                </div>
+            `;
+        }
+
+        function showTransactionModal() {
+            const modal = document.getElementById("modal");
+            const title = document.getElementById("modal-title");
+            const body = document.getElementById("modal-body");
+            
+            title.textContent = "Nova Movimentação";
+            let currentType = "income";
+            
+            function renderForm() {
+                body.innerHTML = `
+                    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                        <button id="tx-income" class="btn-outline" style="flex: 1; ${currentType === 'income' ? 'background: #4CAF87; color: white;' : ''}">✓ Entrada</button>
+                        <button id="tx-expense" class="btn-outline" style="flex: 1; ${currentType === 'expense' ? 'background: #E85C5C; color: white;' : ''}">✕ Saída</button>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 12px; font-weight: 600;">Descrição *</label>
+                        <input type="text" id="tx-desc" style="font-size: 16px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                        <div>
+                            <label style="font-size: 12px; font-weight: 600;">Valor *</label>
+                            <input type="number" id="tx-amount" step="0.01" style="font-size: 16px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px; font-weight: 600;">Data</label>
+                            <input type="date" id="tx-date" value="${new Date().toISOString().slice(0, 10)}" style="font-size: 16px;">
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label style="font-size: 12px; font-weight: 600;">Categoria</label>
+                        <select id="tx-cat" style="font-size: 16px;">
+                            ${TX_CATS[currentType].map(c => `<option value="${c}">${c}</option>`).join("")}
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button id="cancel-modal" class="btn-outline" style="flex: 1;">Cancelar</button>
+                        <button id="save-modal" class="btn-pink" style="flex: 2;">✓ Registrar</button>
+                    </div>
+                `;
+                
+                document.getElementById("tx-income").onclick = () => { currentType = "income"; renderForm(); };
+                document.getElementById("tx-expense").onclick = () => { currentType = "expense"; renderForm(); };
+                document.getElementById("cancel-modal").onclick = () => modal.classList.remove("show");
+                document.getElementById("save-modal").onclick = () => {
+                    const desc = document.getElementById("tx-desc").value.trim();
+                    const amount = parseFloat(document.getElementById("tx-amount").value);
+                    if (!desc) {
+                        showToast("Descrição é obrigatória!", true);
+                        return;
+                    }
+                    if (!amount || isNaN(amount) || amount <= 0) {
+                        showToast("Valor inválido!", true);
+                        return;
+                    }
+                    
+                    transactions.push({
+                        id: genId("TX", transactions),
+                        type: currentType,
+                        desc: desc,
+                        amount: amount,
+                        date: document.getElementById("tx-date").value,
+                        cat: document.getElementById("tx-cat").value
+                    });
+                    
+                    modal.classList.remove("show");
+                    showToast("Movimentação registrada!");
+                    render();
+                };
+            }
+            renderForm();
+            modal.classList.add("show");
+        }
+
+        // ============================================
+        // AGENDA (simplificada)
+        // ============================================
+        function renderAgenda() {
+            const today = new Date().toISOString().slice(0, 10);
+            const upcomingTasks = tasks.filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+            const pastTasks = tasks.filter(t => t.date < today).sort((a, b) => b.date.localeCompare(a.date));
+
+            return `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div style="font-size: 28px; font-weight: 700;">📅 Agenda</div>
+                        <button id="add-task" class="btn-pink">+ Nova Tarefa</button>
+                    </div>
+                    
+                    <div class="card">
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">📌 Próximos Compromissos</div>
+                        ${upcomingTasks.map(t => `
+                            <div class="task-item" data-id="${t.id}">
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                    <div>
+                                        <div style="font-weight: 700;">${escapeHtml(t.title)}</div>
+                                        <div style="font-size: 12px;">📅 ${fmtDate(t.date)}</div>
+                                        ${t.description ? `<div style="font-size: 12px; margin-top: 4px;">${escapeHtml(t.description.substring(0, 100))}${t.description.length > 100 ? '...' : ''}</div>` : ''}
+                                    </div>
+                                    ${t.reminder ? '<span class="reminder-badge">🔔 Com lembrete</span>' : ''}
+                                </div>
+                            </div>
+                        `).join("") || '<div style="text-align: center; padding: 20px;">Nenhum compromisso agendado</div>'}
+                    </div>
+                    
+                    <div class="card">
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">📆 Compromissos Passados</div>
+                        ${pastTasks.map(t => `
+                            <div class="task-item" data-id="${t.id}" style="opacity: 0.7;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 700;">${escapeHtml(t.title)}</div>
+                                        <div style="font-size: 12px;">📅 ${fmtDate(t.date)}</div>
+                                    </div>
+                                    <span style="font-size: 12px;">✓ Concluído</span>
+                                </div>
+                            </div>
+                        `).join("") || '<div style="text-align: center; padding: 20px;">Nenhum compromisso passado</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function showTaskModal(task = null) {
+            const isEdit = !!task;
+            const modal = document.getElementById("modal");
+            const title = document.getElementById("modal-title");
+            const body = document.getElementById("modal-body");
+            
+            title.textContent = isEdit ? "Editar Tarefa" : "Nova Tarefa";
+            body.innerHTML = `
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Título *</label>
+                    <input type="text" id="task-title" value="${escapeHtml(task?.title || '')}" style="font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Data *</label>
+                    <input type="date" id="task-date" value="${task?.date || new Date().toISOString().slice(0, 10)}" style="font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Descrição</label>
+                    <textarea id="task-desc" rows="3" style="font-size: 16px;">${escapeHtml(task?.description || '')}</textarea>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="task-reminder" ${task?.reminder ? 'checked' : ''} style="width: auto;">
+                        <span style="font-size: 12px; font-weight: 600;">🔔 Lembrar desta tarefa</span>
+                    </label>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button id="cancel-modal" class="btn-outline" style="flex: 1;">Cancelar</button>
+                    <button id="save-modal" class="btn-pink" style="flex: 2;">✓ Salvar</button>
+                </div>
+            `;
+            
+            modal.classList.add("show");
+            document.getElementById("cancel-modal").onclick = () => modal.classList.remove("show");
+            document.getElementById("save-modal").onclick = () => {
+                const titleVal = document.getElementById("task-title").value.trim();
+                const dateVal = document.getElementById("task-date").value;
+                if (!titleVal) {
+                    showToast("Título é obrigatório!", true);
+                    return;
+                }
+                if (!dateVal) {
+                    showToast("Data é obrigatória!", true);
+                    return;
+                }
+                
+                const newTask = {
+                    id: task?.id || Date.now().toString(),
+                    title: titleVal,
+                    date: dateVal,
+                    description: document.getElementById("task-desc").value,
+                    reminder: document.getElementById("task-reminder").checked
+                };
+                
+                if (isEdit) {
+                    tasks = tasks.map(t => t.id === task.id ? newTask : t);
+                    showToast("Tarefa atualizada!");
+                } else {
+                    tasks.push(newTask);
+                    showToast("Tarefa criada!");
+                }
+                
+                modal.classList.remove("show");
+                render();
+            };
+        }
+
+        // ============================================
+        // ANOTAÇÕES (simplificada)
+        // ============================================
+        function renderNotes() {
+            const sortedNotes = [...notes].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            return `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div style="font-size: 28px; font-weight: 700;">📝 Anotações</div>
+                        <button id="add-note" class="btn-pink">+ Nova Anotação</button>
+                    </div>
+                    
+                    ${sortedNotes.map(note => `
+                        <div class="note-item" data-id="${note.id}">
+                            <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 8px;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px;">${escapeHtml(note.title)}</div>
+                                    <div style="font-size: 13px; color: var(--text-sub); line-height: 1.5;">${escapeHtml(note.content.substring(0, 150))}${note.content.length > 150 ? '...' : ''}</div>
+                                    <div style="font-size: 11px; margin-top: 8px;">📅 ${fmtDateTime(note.date)}</div>
+                                </div>
+                                <div style="display: flex; gap: 4px;">
+                                    <button class="edit-note" data-id="${note.id}" style="background: var(--gold-light); border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer;">✏️</button>
+                                    <button class="delete-note" data-id="${note.id}" style="background: #FFE4E4; border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer;">🗑️</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join("") || '<div class="card" style="text-align: center;">Nenhuma anotação criada</div>'}
+                </div>
+            `;
+        }
+
+        function showNoteModal(note = null) {
+            const isEdit = !!note;
+            const modal = document.getElementById("modal");
+            const title = document.getElementById("modal-title");
+            const body = document.getElementById("modal-body");
+            
+            title.textContent = isEdit ? "Editar Anotação" : "Nova Anotação";
+            body.innerHTML = `
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Título *</label>
+                    <input type="text" id="note-title" value="${escapeHtml(note?.title || '')}" style="font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600;">Conteúdo</label>
+                    <textarea id="note-content" rows="6" style="resize: vertical; font-size: 16px;">${escapeHtml(note?.content || '')}</textarea>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button id="cancel-modal" class="btn-outline" style="flex: 1;">Cancelar</button>
+                    <button id="save-modal" class="btn-pink" style="flex: 2;">✓ Salvar</button>
+                </div>
+            `;
+            
+            modal.classList.add("show");
+            document.getElementById("cancel-modal").onclick = () => modal.classList.remove("show");
+            document.getElementById("save-modal").onclick = () => {
+                const titleVal = document.getElementById("note-title").value.trim();
+                if (!titleVal) {
+                    showToast("Título é obrigatório!", true);
+                    return;
+                }
+                
+                const newNote = {
+                    id: note?.id || Date.now().toString(),
+                    title: titleVal,
+                    content: document.getElementById("note-content").value,
+                    date: new Date().toISOString()
+                };
+                
+                if (isEdit) {
+                    notes = notes.map(n => n.id === note.id ? newNote : n);
+                    showToast("Anotação atualizada!");
+                } else {
+                    notes.push(newNote);
+                    showToast("Anotação criada!");
+                }
+                
+                modal.classList.remove("show");
+                render();
+            };
+        }
+
+        // ============================================
+        // RELATÓRIOS (simplificado)
+        // ============================================
+        function renderReports() {
+            const income = transactions.filter(t => t.type === "income").reduce((a, t) => a + t.amount, 0);
+            const expense = transactions.filter(t => t.type === "expense").reduce((a, t) => a + t.amount, 0);
+            const balance = income - expense;
+            const totalStock = products.reduce((a, p) => a + p.stock, 0);
+            const avgPrice = products.length ? products.reduce((a, p) => a + p.price, 0) / products.length : 0;
+
+            return `
+                <div>
+                    <div style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">Relatórios</div>
+                    
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+                            <div style="font-size: 18px; font-weight: 600;">📦 Produtos</div>
+                            <button id="export-products" class="btn-gold">📥 CSV</button>
+                        </div>
+                        <div>Total: ${products.length} produtos</div>
+                        <div>Estoque total: ${totalStock} unidades</div>
+                        <div>Ticket médio: ${fmt(avgPrice)}</div>
+                        <div>Produto mais caro: ${products.length ? fmt(Math.max(...products.map(p => p.price))) : "-"}</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+                            <div style="font-size: 18px; font-weight: 600;">👥 Clientes</div>
+                            <button id="export-customers" class="btn-gold">📥 CSV</button>
+                        </div>
+                        <div>Total: ${customers.length} clientes</div>
+                        <div>Com e-mail: ${customers.filter(c => c.email).length}</div>
+                        <div>Com telefone: ${customers.filter(c => c.phone).length}</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+                            <div style="font-size: 18px; font-weight: 600;">💰 Financeiro</div>
+                            <button id="export-transactions" class="btn-gold">📥 CSV</button>
+                        </div>
+                        <div>Total de movimentações: ${transactions.length}</div>
+                        <div>Receitas: ${fmt(income)}</div>
+                        <div>Despesas: ${fmt(expense)}</div>
+                        <div>Saldo: ${fmt(balance)}</div>
+                        <div>Margem média: ${products.length ? `${((products.reduce((a, p) => a + (p.price - p.cost) / p.price, 0) / products.length) * 100).toFixed(0)}%` : "-"}</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">📊 Por Categoria</div>
+                        ${CATS.map(cat => {
+                            const count = products.filter(p => p.category === cat).length;
+                            const stock = products.filter(p => p.category === cat).reduce((a, p) => a + p.stock, 0);
+                            if (!count) return '';
+                            return `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--pink-light);">
+                                    <div><span style="font-size: 14px; font-weight: 600;">${cat}</span><span style="font-size: 12px; margin-left: 8px;">${count} produto(s)</span></div>
+                                    <span style="font-size: 13px;">${stock} un. est.</span>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // CONFIGURAÇÕES
+        // ============================================
+        function renderSettings() {
+            return `
+                <div>
+                    <div style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">Configurações</div>
+                    
+                    <div class="card-gold">
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">Dados da Loja</div>
+                        <div style="margin-bottom: 12px;">
+                            <div style="font-size: 12px; font-weight: 600;">Nome da Loja</div>
+                            <input type="text" id="store-name" value="${escapeHtml(settings.storeName)}" style="font-size: 16px;">
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <div style="font-size: 12px; font-weight: 600;">WhatsApp (código país + número)</div>
+                            <input type="text" id="whatsapp-number" value="${settings.whatsapp}" placeholder="5521999999999" style="font-size: 16px;">
+                            <div style="font-size: 11px; margin-top: 4px;">Ex: 5521999999999 (apenas números)</div>
+                        </div>
+                        <button id="save-settings" class="btn-pink">💾 Salvar</button>
+                    </div>
+                    
+                    <div class="card">
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">ℹ️ Sobre o Sistema</div>
+                        <div style="font-size: 13px; line-height: 1.8;">
+                            <div>Versão: 2.0.0</div>
+                            <div>Thay & Day Acessórios</div>
+                            <div>Sistema de Gestão Completo</div>
+                        </div>
+                    </div>
+                    
+                    <button id="logout-settings" class="btn-outline" style="width: 100%; margin-top: 16px;">🚪 Sair do Sistema</button>
+                </div>
+            `;
+        }
+
+        // Função auxiliar para escapar HTML
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // ============================================
+        // EVENTOS PRINCIPAIS
+        // ============================================
+        function attachMainEvents() {
+            // Sidebar toggle (apenas desktop)
+            const toggleBtn = document.getElementById("toggle-sidebar");
+            if (toggleBtn) {
+                toggleBtn.onclick = () => {
+                    sidebarCollapsed = !sidebarCollapsed;
+                    render();
+                };
+            }
+            
+            // Mobile menu
+            const mobileBtn = document.getElementById("mobile-menu-btn");
+            if (mobileBtn) {
+                mobileBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const sidebar = document.getElementById("sidebar");
+                    if (sidebar) {
+                        sidebar.classList.toggle("mobile-open");
+                        if (sidebar.classList.contains("mobile-open")) {
+                            sidebar.classList.remove("collapsed");
+                        }
+                    }
+                };
+            }
+            
+            // Fechar sidebar mobile ao clicar fora
+            document.addEventListener('click', (e) => {
+                if (isMobile) {
+                    const sidebar = document.getElementById("sidebar");
+                    const mobileBtn = document.getElementById("mobile-menu-btn");
+                    if (sidebar && mobileBtn && !sidebar.contains(e.target) && !mobileBtn.contains(e.target) && sidebar.classList.contains("mobile-open")) {
+                        sidebar.classList.remove("mobile-open");
+                    }
+                }
+            });
+            
+            // Navegação
+            document.querySelectorAll(".nav-item").forEach(item => {
+                item.onclick = () => {
+                    currentScreen = item.dataset.screen;
+                    if (isMobile) {
+                        const sidebar = document.getElementById("sidebar");
+                        if (sidebar) sidebar.classList.remove("mobile-open");
+                    }
+                    render();
+                };
+            });
+            
+            // Botões principais
+            const shareCatalogBtn = document.getElementById("share-catalog-btn");
+            if (shareCatalogBtn) shareCatalogBtn.onclick = () => generatePublicCatalogHTML();
+            
+            const logoutBtn = document.getElementById("logout-btn");
+            if (logoutBtn) logoutBtn.onclick = () => { loggedIn = false; render(); };
+            
+            // Dashboard
+            const periodStart = document.getElementById("period-start");
+            const periodEnd = document.getElementById("period-end");
+            const clearPeriod = document.getElementById("clear-period");
+            if (periodStart) periodStart.onchange = (e) => { periodFilter.start = e.target.value; render(); };
+            if (periodEnd) periodEnd.onchange = (e) => { periodFilter.end = e.target.value; render(); };
+            if (clearPeriod) clearPeriod.onclick = () => { periodFilter = { start: "", end: "" }; render(); };
+            
+            // Catálogo
+            const catalogSearch = document.getElementById("catalog-search");
+            if (catalogSearch) {
+                catalogSearch.oninput = (e) => { productSearch = e.target.value; render(); };
+            }
+            document.querySelectorAll(".cat-filter").forEach(btn => {
+                btn.onclick = () => { productCategory = btn.dataset.cat; render(); };
+            });
+            const viewGrid = document.getElementById("view-grid");
+            const viewList = document.getElementById("view-list");
+            if (viewGrid) viewGrid.onclick = () => { viewMode = "grid"; render(); };
+            if (viewList) viewList.onclick = () => { viewMode = "list"; render(); };
+            document.querySelectorAll(".whatsapp-btn-catalog").forEach(btn => {
+                btn.onclick = () => {
+                    const product = products.find(p => p.id === btn.dataset.id);
+                    if (product) {
+                        const phone = settings.whatsapp.replace(/\D/g, "");
+                        if (!phone) {
+                            showToast("Configure o número de WhatsApp nas configurações!", true);
+                            return;
+                        }
+                        const msg = encodeURIComponent(`Olá! Vi o catálogo e tenho interesse no produto:\n*${product.name}*\nPreço: ${fmt(product.price)}`);
+                        window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+                    }
+                };
+            });
+            
+            // Produtos
+            const productSearchInput = document.getElementById("product-search");
+            if (productSearchInput) {
+                productSearchInput.oninput = (e) => { productSearch = e.target.value; render(); };
+            }
+            const prodViewGrid = document.getElementById("prod-view-grid");
+            const prodViewList = document.getElementById("prod-view-list");
+            if (prodViewGrid) prodViewGrid.onclick = () => { viewMode = "grid"; render(); };
+            if (prodViewList) prodViewList.onclick = () => { viewMode = "list"; render(); };
+            const addProduct = document.getElementById("add-product");
+            if (addProduct) addProduct.onclick = () => showProductModal(null);
+            document.querySelectorAll(".edit-product").forEach(btn => {
+                btn.onclick = () => showProductModal(products.find(p => p.id === btn.dataset.id));
+            });
+            document.querySelectorAll(".delete-product").forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const product = products.find(p => p.id === btn.dataset.id);
+                    if (product && confirm(`Excluir "${product.name}"?`)) {
+                        products = products.filter(p => p.id !== btn.dataset.id);
+                        showToast("Produto excluído!");
+                        render();
+                    }
+                };
+            });
+            
+            // Clientes
+            const customerSearchInput = document.getElementById("customer-search");
+            if (customerSearchInput) {
+                customerSearchInput.oninput = (e) => { customerSearch = e.target.value; render(); };
+            }
+            const addCustomer = document.getElementById("add-customer");
+            if (addCustomer) addCustomer.onclick = () => showCustomerModal(null);
+            document.querySelectorAll(".edit-customer").forEach(btn => {
+                btn.onclick = () => showCustomerModal(customers.find(c => c.id === btn.dataset.id));
+            });
+            document.querySelectorAll(".delete-customer").forEach(btn => {
+                btn.onclick = () => {
+                    const customer = customers.find(c => c.id === btn.dataset.id);
+                    if (customer && confirm(`Excluir "${customer.name}"?`)) {
+                        customers = customers.filter(c => c.id !== btn.dataset.id);
+                        showToast("Cliente excluído!");
+                        render();
+                    }
+                };
+            });
+            
+            // Fluxo de Caixa
+            const addTransaction = document.getElementById("add-transaction");
+            if (addTransaction) addTransaction.onclick = () => showTransactionModal();
+            document.querySelectorAll(".tx-filter").forEach(btn => {
+                btn.onclick = () => { transactionFilter = btn.dataset.filter; render(); };
+            });
+            
+            // Agenda
+            const addTask = document.getElementById("add-task");
+            if (addTask) addTask.onclick = () => showTaskModal(null);
+            document.querySelectorAll(".task-item").forEach(item => {
+                item.onclick = () => {
+                    const task = tasks.find(t => t.id === item.dataset.id);
+                    if (task) showTaskModal(task);
+                };
+            });
+            
+            // Anotações
+            const addNote = document.getElementById("add-note");
+            if (addNote) addNote.onclick = () => showNoteModal(null);
+            document.querySelectorAll(".note-item").forEach(item => {
+                item.onclick = (e) => {
+                    if (!e.target.classList.contains("edit-note") && !e.target.classList.contains("delete-note")) {
+                        const note = notes.find(n => n.id === item.dataset.id);
+                        if (note) showNoteModal(note);
+                    }
+                };
+            });
+            document.querySelectorAll(".edit-note").forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    showNoteModal(notes.find(n => n.id === btn.dataset.id));
+                };
+            });
+            document.querySelectorAll(".delete-note").forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const note = notes.find(n => n.id === btn.dataset.id);
+                    if (note && confirm(`Excluir anotação "${note.title}"?`)) {
+                        notes = notes.filter(n => n.id !== btn.dataset.id);
+                        showToast("Anotação excluída!");
+                        render();
+                    }
+                };
+            });
+            
+            // Relatórios
+            const exportProducts = document.getElementById("export-products");
+            const exportCustomers = document.getElementById("export-customers");
+            const exportTransactions = document.getElementById("export-transactions");
+            if (exportProducts) exportProducts.onclick = () => exportCSV(products, [{key:"id",label:"ID"},{key:"name",label:"Nome"},{key:"category",label:"Categoria"},{key:"price",label:"Preço"},{key:"stock",label:"Estoque"}], "produtos.csv");
+            if (exportCustomers) exportCustomers.onclick = () => exportCSV(customers, [{key:"id",label:"ID"},{key:"name",label:"Nome"},{key:"phone",label:"Telefone"},{key:"email",label:"E-mail"}], "clientes.csv");
+            if (exportTransactions) exportTransactions.onclick = () => exportCSV(transactions, [{key:"id",label:"ID"},{key:"date",label:"Data"},{key:"desc",label:"Descrição"},{key:"amount",label:"Valor"},{key:"type",label:"Tipo"}], "transacoes.csv");
+            
+            // Configurações
+            const saveSettings = document.getElementById("save-settings");
+            if (saveSettings) saveSettings.onclick = () => {
+                const storeName = document.getElementById("store-name")?.value.trim();
+                const whatsapp = document.getElementById("whatsapp-number")?.value.trim();
+                if (storeName) settings.storeName = storeName;
+                if (whatsapp) settings.whatsapp = whatsapp;
+                showToast("Configurações salvas!");
+                render();
+            };
+            const logoutSettings = document.getElementById("logout-settings");
+            if (logoutSettings) logoutSettings.onclick = () => { loggedIn = false; render(); };
+            
+            // Close modal
+            const closeModal = document.getElementById("close-modal");
+            if (closeModal) closeModal.onclick = () => {
+                const modal = document.getElementById("modal");
+                if (modal) modal.classList.remove("show");
+                tempImages = [];
+            };
+            
+            // Gallery navigation
+            const galleryPrev = document.getElementById("gallery-prev");
+            const galleryNext = document.getElementById("gallery-next");
+            const galleryClose = document.getElementById("gallery-close");
+            if (galleryPrev) galleryPrev.onclick = prevGalleryImage;
+            if (galleryNext) galleryNext.onclick = nextGalleryImage;
+            if (galleryClose) galleryClose.onclick = closeGalleryModal;
+            
+            // Keyboard navigation for gallery
+            document.addEventListener("keydown", (e) => {
+                const modal = document.getElementById("image-gallery-modal");
+                if (modal && modal.classList.contains("show")) {
+                    if (e.key === "ArrowLeft") prevGalleryImage();
+                    if (e.key === "ArrowRight") nextGalleryImage();
+                    if (e.key === "Escape") closeGalleryModal();
+                }
+            });
+        }
+        
+        // Expor funções globalmente
+        window.openProductGallery = openProductGallery;
+        window.prevGalleryImage = prevGalleryImage;
+        window.nextGalleryImage = nextGalleryImage;
+        window.closeGalleryModal = closeGalleryModal;
+        
+        // Iniciar aplicação
+        render();
+    </script>
+</body>
+</html>
